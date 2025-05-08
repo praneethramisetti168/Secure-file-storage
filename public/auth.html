@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Secure File Vault - Login</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="auth.css">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+</head>
+
+<body>
+    <div class="login-container">
+        <!-- Google Login Section -->
+        <div class="login-option google-login">
+            <h2>
+                <i class="fas fa-lock"></i>
+                Login with Google
+            </h2>
+            <button onclick="handleGoogleSignIn()" class="sign-in-button">
+                <img src="https://www.google.com/favicon.ico" alt="Google" width="20" height="20">
+                Sign in with Google
+            </button>
+        </div>
+
+        <div class="divider">
+            <span>OR</span>
+        </div>
+
+        <!-- Phone Login Section -->
+        <div class="login-option phone-login">
+            <h2>
+                <i class="fas fa-mobile-alt"></i>
+                Phone Number Login
+            </h2>
+            <div class="input-group">
+                <input type="tel" id="phoneNumber" placeholder="+91 XXXXXXXXXX" />
+            </div>
+            <div id="recaptcha-container"></div>
+            <button onclick="sendOTP()" class="otp-button" id="sendOtpButton">
+                Send OTP
+            </button>
+            
+            <div class="input-group" id="otpInputGroup" style="display: none;">
+                <input type="text" id="otpInput" placeholder="Enter OTP" />
+                <button onclick="verifyOTP()" class="otp-button">
+                    Verify OTP
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDWH0j9WpXgJ5_TvNEI80nqulLakq0Y490",
+            authDomain: "file-storage-3d883.firebaseapp.com",
+            projectId: "file-storage-3d883",
+            storageBucket: "file-storage-3d883.appspot.com",
+            messagingSenderId: "336346895906",
+            appId: "1:336346895906:web:08a80f7c00040f34269c7b",
+            measurementId: "G-MBHKBEGE1V"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+
+        // Auto logout after 5 minutes of inactivity
+        let inactivityTimer;
+        const INACTIVITY_TIMEOUT = 5 * 60 * 1000; // 5 minutes in milliseconds
+
+        function resetInactivityTimer() {
+            clearTimeout(inactivityTimer);
+            inactivityTimer = setTimeout(() => {
+                // Auto logout after 5 minutes
+                firebase.auth().signOut().then(() => {
+                    window.location.href = "auth.html";
+                });
+            }, INACTIVITY_TIMEOUT);
+        }
+
+        // Reset timer on user activity
+        document.addEventListener('mousemove', resetInactivityTimer);
+        document.addEventListener('keypress', resetInactivityTimer);
+        document.addEventListener('click', resetInactivityTimer);
+        document.addEventListener('scroll', resetInactivityTimer);
+
+        // Start the timer when page loads
+        resetInactivityTimer();
+
+        // Initialize reCAPTCHA
+        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+            'size': 'normal',
+            'callback': (response) => {
+                // reCAPTCHA solved, enable sign-in button
+                document.getElementById('sendOtpButton').disabled = false;
+            },
+            'expired-callback': () => {
+                // Reset reCAPTCHA
+                document.getElementById('sendOtpButton').disabled = true;
+                window.recaptchaVerifier.render().then(function(widgetId) {
+                    grecaptcha.reset(widgetId);
+                });
+            }
+        });
+
+        // Handle Google Sign In
+        function handleGoogleSignIn() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            firebase.auth().signInWithPopup(provider)
+                .then((result) => {
+                    window.location.href = "dashboard.html";
+                })
+                .catch((error) => {
+                    console.error("Error:", error);
+                    showError("Google sign in failed: " + error.message);
+                });
+        }
+
+        let confirmationResult = null;
+
+        // Handle Phone Authentication
+        async function sendOTP() {
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            const sendOtpButton = document.getElementById('sendOtpButton');
+            
+            if (!phoneNumber) {
+                showError("Please enter a phone number");
+                return;
+            }
+
+            try {
+                sendOtpButton.classList.add('loading');
+                sendOtpButton.disabled = true;
+                
+                // Send verification code
+                confirmationResult = await firebase.auth().signInWithPhoneNumber(
+                    phoneNumber, 
+                    window.recaptchaVerifier
+                );
+                
+                // Show OTP input after sending
+                document.getElementById('otpInputGroup').style.display = 'block';
+                showSuccess("OTP sent successfully!");
+            } catch (error) {
+                console.error("Error sending OTP:", error);
+                showError(error.message);
+                // Reset reCAPTCHA on error
+                window.recaptchaVerifier.render().then(function(widgetId) {
+                    grecaptcha.reset(widgetId);
+                });
+            } finally {
+                sendOtpButton.classList.remove('loading');
+                sendOtpButton.disabled = false;
+            }
+
+        }
+
+        async function verifyOTP() {
+            const otp = document.getElementById('otpInput').value;
+            
+            if (!otp) {
+                showError("Please enter the OTP");
+                return;
+            }
+
+            if (!confirmationResult) {
+                showError("Please request OTP first");
+                return;
+            }
+
+            try {
+                const result = await confirmationResult.confirm(otp);
+                showSuccess("Phone number verified successfully!");
+                setTimeout(() => {
+                    window.location.href = "dashboard.html";
+                }, 1000);
+            } catch (error) {
+                console.error("Error verifying OTP:", error);
+                showError(error.message);
+            }
+        }
+
+        // Helper functions for showing messages
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i>${message}`;
+            
+            // Remove any existing error messages
+            document.querySelectorAll('.error-message').forEach(el => el.remove());
+            
+            // Add new error message
+            document.querySelector('.phone-login').appendChild(errorDiv);
+            
+            // Remove after 3 seconds
+            setTimeout(() => errorDiv.remove(), 3000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.innerHTML = `<i class="fas fa-check-circle"></i>${message}`;
+            
+            // Remove any existing success messages
+            document.querySelectorAll('.success-message').forEach(el => el.remove());
+            
+            // Add new success message
+            document.querySelector('.phone-login').appendChild(successDiv);
+            
+            // Remove after 3 seconds
+            setTimeout(() => successDiv.remove(), 3000);
+        }
+
+        // Check auth state
+        firebase.auth().onAuthStateChanged((user) => {
+            if (user) {
+                // Reset timer when user is authenticated
+                resetInactivityTimer();
+            }
+        });
+    </script>
+</body>
+
+</html>

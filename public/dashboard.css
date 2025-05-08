@@ -1,0 +1,801 @@
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1f2937;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #4b5563;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* General styles */
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: #ffffff;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+}
+
+main {
+    animation: fadeIn 0.5s ease-out;
+}
+
+.bg-gray-800 {
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* Input styles */
+input[type="password"], 
+button {
+    transition: all 0.2s ease-in-out;
+}
+
+input[type="password"]:focus {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+/* Button hover effects */
+button {
+    position: relative;
+    overflow: hidden;
+}
+
+button::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease-out, height 0.6s ease-out;
+}
+
+button:hover::after {
+    width: 300px;
+    height: 300px;
+}
+
+/* File input custom styling */
+.file-input-wrapper {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Sidebar animations */
+@media (max-width: 768px) {
+    #sidebar {
+        transition: transform 0.3s ease-in-out;
+    }
+}
+
+/* Card animations */
+.bg-gray-800 {
+    animation: slideIn 0.5s ease-out;
+}
+
+/* Download link animation */
+#downloadLink {
+    transition: transform 0.2s ease-in-out;
+}
+
+#downloadLink:hover {
+    transform: translateY(-2px);
+}
+
+/* Password feedback animation */
+#passwordFeedback {
+    transition: all 0.3s ease-in-out;
+}
+
+/* Icons */
+.fas {
+    transition: transform 0.2s ease;
+}
+
+button:hover .fas {
+    transform: scale(1.1);
+}
+
+/* Loading states */
+.loading {
+    position: relative;
+    pointer-events: none;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(2px);
+    border-radius: inherit;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+    .container {
+        padding: 1rem;
+    }
+    
+    button {
+        width: 100%;
+    }
+}
+
+/* Glass morphism effects */
+.glass {
+    background: rgba(31, 41, 55, 0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Progress bar */
+.progress-bar {
+    height: 4px;
+    background: #2563eb;
+    transition: width 0.3s ease-in-out;
+}
+
+/* Tooltip */
+[data-tooltip] {
+    position: relative;
+}
+
+[data-tooltip]:hover::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.5rem;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.container {
+  background-color: #0f172a;
+  padding: 30px;
+  border-radius: 12px;
+  max-width: 600px;
+  margin: auto;
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.4);
+}
+
+a#downloadLink {
+    background: linear-gradient(to right, #10b981, #3b82f6);
+    text-align: center;
+    padding: 10px 15px;
+    display: block;
+    margin-top: 10px;
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+    color: white;
+    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    transition: 0.3s ease;
+  }
+  
+  a#downloadLink:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+  }
+
+/* Main container styling */
+.max-w-4xl {
+    background: rgba(16, 23, 42, 0.7);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(10px);
+    max-width: 500px !important;
+    margin: 2rem auto;
+}
+
+/* Header styling */
+.text-3xl {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.text-3xl:before {
+    content: "🔐";
+    font-size: 1.8rem;
+}
+
+/* File input styling */
+button[onclick*="fileInput"] {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #fff;
+    text-align: left;
+    transition: all 0.3s ease;
+}
+
+button[onclick*="fileInput"]:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Password input styling */
+input[type="password"] {
+    width: 100%;
+    padding: 0.75rem 0.1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #fff;
+    margin: 1rem 0;
+}
+
+/* Password strength indicator */
+#passwordFeedback {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #10B981;
+    font-size: 0.875rem;
+}
+
+#passwordFeedback:before {
+    content: none;
+}
+
+/* Action buttons */
+.flex-col {
+    display: flex;
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+button.flex-1 {
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    border: none;
+    color: white;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+/* Encrypt button */
+button.flex-1:first-child {
+    background: #6366F1;
+}
+
+button.flex-1:first-child:hover {
+    background: #4F46E5;
+}
+
+/* Decrypt button */
+button.flex-1:last-child {
+    background: #8B5CF6;
+}
+
+button.flex-1:last-child:hover {
+    background: #7C3AED;
+}
+
+/* Progress bar */
+#downloadLink:not(.hidden) {
+    background: linear-gradient(to right, #10B981, #3B82F6);
+    padding: 1rem;
+    border-radius: 8px;
+    margin-top: 1rem;
+    text-align: center;
+    color: white;
+    font-weight: 500;
+    animation: progressAnimation 2s ease-in-out;
+}
+
+@keyframes progressAnimation {
+    from { background-position: 200% center; }
+    to { background-position: 0 center; }
+}
+
+/* Loading state */
+.loading {
+    color: #94A3B8;
+    font-size: 0.875rem;
+    margin-top: 2rem;
+}
+
+/* Stored files section */
+.stored-files {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stored-files h3 {
+    color: #fff;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+/* Navigation bar adjustments */
+nav.fixed {
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+/* User dropdown */
+#userProfileDropdown button {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+}
+
+/* Custom animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.max-w-4xl {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Progress bar gradient animation */
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+#downloadLink:not(.hidden) {
+    background-size: 200% auto;
+    animation: gradientShift 2s linear infinite;
+}
+
+/* Header and Title Styling */
+.text-2xl.text-yellow-500 {
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 2rem 0;
+}
+
+/* Profile Section */
+.user-profile {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 50;
+}
+
+#userProfileDropdown {
+    position: relative;
+}
+
+#userProfileDropdown button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(17, 24, 39, 0.8);
+    backdrop-filter: blur(8px);
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+}
+
+#userProfileDropdown button:hover {
+    background: rgba(31, 41, 55, 0.9);
+}
+
+.h-8.w-8.rounded-full {
+    background: #4F46E5;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+#userEmail {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Welcome Back Section */
+.welcome-section {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.welcome-section p {
+    color: #94A3B8;
+    margin: 0;
+}
+
+.welcome-section .email {
+    color: #fff;
+    font-weight: 500;
+}
+
+/* Dropdown Menu */
+#dropdownMenu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    width: 280px;
+    background: rgba(17, 24, 39, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(75, 85, 99, 0.2);
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    transition: all 0.2s ease;
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+}
+
+#dropdownMenu:not(.hidden) {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+/* Profile section in dropdown */
+#dropdownMenu .py-1 > div:first-child {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Welcome back text */
+#dropdownMenu .text-gray-400 {
+    color: #94A3B8;
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+}
+
+/* Email in dropdown */
+#userEmailDropdown {
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    word-break: break-all;
+}
+
+/* Logout button */
+#dropdownMenu a.text-red-400 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgb(248, 113, 113);
+    padding: 0.75rem 1rem;
+    margin: 0.5rem;
+    border-radius: 0.5rem;
+    transition: all 0.15s ease;
+}
+
+#dropdownMenu a.text-red-400:hover {
+    background: rgba(185, 28, 28, 0.15);
+    color: rgb(252, 165, 165);
+}
+
+/* Profile pictures */
+#userProfilePic,
+#userProfilePicLarge {
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.2s ease;
+}
+
+#userProfilePic:hover,
+#userProfilePicLarge:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Password feedback styling */
+#passwordFeedback {
+    font-size: 0.875rem;
+    padding: 0.25rem 0;
+    transition: all 0.2s ease;
+}
+
+#passwordFeedback.text-red-400 {
+    color: rgb(248, 113, 113);
+}
+
+#passwordFeedback.text-green-400 {
+    color: rgb(74, 222, 128);
+}
+
+/* Main Title */
+.text-3xl.font-bold.text-blue-400 {
+    text-align: center;
+    font-size: 1.875rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.text-3xl.font-bold.text-blue-400:before {
+    content: "🔐";
+    font-size: 2rem;
+  }
+
+/* Modern Dashboard Styling */
+:root {
+    --primary-color: #3B82F6;
+    --primary-dark: #2563EB;
+    --secondary-color: #10B981;
+    --background-dark: #111827;
+    --background-light: #1F2937;
+    --text-light: #F3F4F6;
+    --text-gray: #9CA3AF;
+}
+
+/* Header Styling */
+.header {
+    background: rgba(17, 24, 39, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+}
+
+/* User Profile */
+.user-profile {
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+}
+
+.user-profile button {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 9999px;
+    padding: 0.5rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.user-profile button:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* File Upload Section */
+.upload-section {
+    background: rgba(31, 41, 55, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    backdrop-filter: blur(10px);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* File Input Styling */
+.file-input-container {
+    border: 2px dashed rgba(59, 130, 246, 0.5);
+    border-radius: 0.75rem;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.file-input-container.drag-over {
+    border-color: var(--primary-color);
+    background: rgba(59, 130, 246, 0.1);
+    transform: scale(1.02);
+}
+
+.drag-drop-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.drag-drop-text i {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Button Styling */
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+    color: white;
+}
+
+.btn-secondary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+}
+
+/* File List Styling */
+.file-record {
+    background: rgba(31, 41, 55, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+}
+
+.file-record:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.file-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.share-link {
+    background: rgba(17, 24, 39, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-family: monospace;
+    font-size: 0.875rem;
+    color: var(--text-gray);
+}
+
+/* Progress Bar */
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    transition: width 0.3s ease;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.3s ease forwards;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .upload-section {
+        padding: 1.5rem;
+    }
+
+    .file-record {
+        padding: 1rem;
+    }
+
+    .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Animation for drag over */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+.file-input-container.drag-over {
+    animation: pulse 1s infinite;
+}
+
+/* File type icons */
+.file-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.file-icon.image { color: #10B981; }
+.file-icon.document { color: #3B82F6; }
+.file-icon.pdf { color: #EF4444; }
+.file-icon.archive { color: #F59E0B; }
+.file-icon.default { color: #6B7280; }
+
+/* Progress animation */
+.encrypting, .decrypting {
+    position: relative;
+    overflow: hidden;
+}
+
+.encrypting::after, .decrypting::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}

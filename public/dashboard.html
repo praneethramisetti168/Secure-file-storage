@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure File Vault - Dashboard</title>
+
+  <!-- Tailwind CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.3.2/dist/tailwind.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css" />
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</head>
+
+<body class="bg-gradient-to-br from-gray-900 via-slate-800 to-black text-white min-h-screen">
+  <!-- Header -->
+  <header class="header">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-blue-400 flex items-center">
+        <i class="fas fa-shield-alt mr-2"></i>
+        Secure File Vault
+      </h1>
+      <div class="user-profile">
+        <div id="userProfileDropdown" class="relative">
+          <button onclick="toggleDropdown()" class="flex items-center space-x-2">
+            <img id="userProfilePic" class="h-8 w-8 rounded-full object-cover" alt="Profile">
+            <span id="userEmail" class="text-sm font-medium"></span>
+            <i class="fas fa-chevron-down text-xs"></i>
+          </button>
+          <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-48 bg-gray-800 rounded-lg shadow-xl py-2">
+            <div class="px-4 py-3 border-b border-gray-700">
+              <div class="flex items-center space-x-3">
+                <img id="userProfilePicLarge" class="h-10 w-10 rounded-full" alt="Profile">
+                <div>
+                  <div class="text-sm text-gray-400">Signed in as</div>
+                  <div id="userEmailDropdown" class="text-sm font-medium"></div>
+                </div>
+              </div>
+            </div>
+            <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-red-400 hover:bg-gray-700">
+              <i class="fas fa-sign-out-alt mr-2"></i> Logout
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container mx-auto px-4 pt-24 pb-8">
+    <!-- File Upload Section -->
+    <section class="upload-section animate-fade-in">
+      <h2 class="text-2xl font-bold text-blue-400 mb-6">Upload File</h2>
+      <div class="file-input-container mb-6" id="dropZone">
+        <input type="file" id="fileInput" class="hidden" />
+        <div class="drag-drop-text text-center mb-4">
+          <i class="fas fa-cloud-upload-alt text-4xl text-blue-400 mb-2"></i>
+          <p class="text-gray-400">Drag and drop files here or</p>
+          <button onclick="document.getElementById('fileInput').click()"
+            class="btn btn-primary mt-2">
+            <i class="fas fa-folder-open"></i>
+            Choose File
+          </button>
+        </div>
+        <p id="fileNameDisplay" class="text-gray-400 text-sm">No file selected</p>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="password" class="block text-sm font-medium text-gray-400 mb-2">
+            <i class="fas fa-lock mr-1"></i> Encryption Password
+          </label>
+          <input type="password" id="password" placeholder="Enter password (min 10 chars)"
+            class="w-full bg-gray-800/50 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            autocomplete="new-password" required>
+          <p id="passwordFeedback" class="text-xs text-red-400 mt-2"></p>
+        </div>
+
+        <div class="flex gap-4">
+          <button onclick="encryptFile()" class="btn btn-primary flex-1">
+            <i class="fas fa-lock mr-1"></i>
+            Encrypt & Upload
+          </button>
+          <button onclick="decryptFile()" class="btn btn-secondary flex-1">
+            <i class="fas fa-unlock mr-1"></i>
+            Decrypt
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Files List -->
+    <section class="mt-8 animate-fade-in">
+      <h2 class="text-2xl font-bold text-blue-400 mb-6">Your Files</h2>
+      <div id="filesContainer" class="space-y-4">
+        <!-- Files will be listed here -->
+      </div>
+    </section>
+
+    <!-- Download Link Section -->
+    <div id="downloadSection" class="hidden mt-8 animate-fade-in">
+      <a id="downloadLink" class="btn btn-primary w-full">
+        <i class="fas fa-download mr-2"></i>
+        <span>Download File</span>
+      </a>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="container mx-auto px-4 py-6 text-center text-gray-500 text-sm">
+    <p>© 2024 Secure File Vault — All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDWH0j9WpXgJ5_TvNEI80nqulLakq0Y490",
+      authDomain: "file-storage-3d883.firebaseapp.com",
+      projectId: "file-storage-3d883",
+      storageBucket: "file-storage-3d883.appspot.com",
+      messagingSenderId: "336346895906",
+      appId: "1:336346895906:web:08a80f7c00040f34269c7b",
+      measurementId: "G-MBHKBEGE1V"
+    };
+
+    // Initialize Firebase
+    window.app = firebase.initializeApp(firebaseConfig);
+    window.auth = firebase.auth();
+    window.storage = firebase.storage();
+    window.db = firebase.firestore();
+
+    // Toggle dropdown
+    function toggleDropdown() {
+      const dropdown = document.getElementById('dropdownMenu');
+      dropdown.classList.toggle('hidden');
+    }
+
+    // Close dropdown when clicking outside
+    window.addEventListener('click', function (e) {
+      if (!document.getElementById('userProfileDropdown').contains(e.target)) {
+        document.getElementById('dropdownMenu').classList.add('hidden');
+      }
+    });
+
+    // File input handling
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const fileName = e.target.files[0]?.name || 'No file selected';
+      document.getElementById('fileNameDisplay').textContent = fileName;
+    });
+
+    // Auth state handling with profile picture
+    window.auth.onAuthStateChanged((user) => {
+      if (user) {
+        console.log("User is signed in:", user.uid);
+
+        // Update email display
+        document.getElementById('userEmail').textContent = user.email;
+        document.getElementById('userEmailDropdown').textContent = user.email;
+
+        // Update profile picture if available
+        if (user.photoURL) {
+          document.getElementById('userProfilePic').src = user.photoURL;
+          document.getElementById('userProfilePicLarge').src = user.photoURL;
+        } else {
+          // If no photo URL, generate initials-based avatar
+          const initials = user.email ? user.email.substring(0, 2).toUpperCase() : 'U';
+          const avatarUrl = `https://ui-avatars.com/api/?name=${initials}&background=4F46E5&color=fff`;
+          document.getElementById('userProfilePic').src = avatarUrl;
+          document.getElementById('userProfilePicLarge').src = avatarUrl;
+        }
+      } else {
+        console.log("No user is signed in");
+        window.location.href = "auth.html";
+      }
+    });
+
+    // Function to handle Google Sign In
+    function handleGoogleSignIn() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      window.auth.signInWithPopup(provider)
+        .then((result) => {
+          const user = result.user;
+          console.log("Google Sign In successful:", user);
+        })
+        .catch((error) => {
+          console.error("Google Sign In Error:", error);
+          alert("Error signing in with Google: " + error.message);
+        });
+    }
+  </script>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure File Storage</title>
+
+  <!-- Tailwind CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.3.2/dist/tailwind.min.css" rel="stylesheet">
+  <!-- jQuery & CryptoJS -->
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+
+  <!-- Your Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-slate-800 to-black text-white min-h-screen flex flex-col items-center justify-center px-6 relative">
+
+  <!-- Header -->
+  <header class="absolute top-0 left-0 w-full px-6 py-4 bg-gray-950 shadow-md flex justify-between items-center">
+    <h1 class="text-2xl font-bold tracking-wide text-blue-400">🔐 Secure File Vault</h1>
+    <div class="space-x-4">
+      <!-- <a href="mfa.html" class="button">Login with MFA</a> -->
+      <a href="auth.html" class="button">Login with Auth</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="mt-32 text-center">
+    <h2 class="text-5xl font-extrabold text-blue-400 mb-6">Secure File Storage & Sharing</h2>
+    <p class="text-gray-300 max-w-xl mx-auto text-lg mb-8">
+      Protect your sensitive files with strong AES encryption before uploading. Manage access securely with modern multi-factor authentication.
+    </p>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto py-6 text-center text-sm text-gray-500">
+    © 2025 Secure File Vault — All rights reserved.
+  </footer>
+
+</body>
+</html>
