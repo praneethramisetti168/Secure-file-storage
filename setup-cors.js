@@ -2,7 +2,7 @@ const admin = require('firebase-admin');
 const { Storage } = require('@google-cloud/storage');
 
 // Initialize Firebase Admin with your service account
-const serviceAccount = require('./serviceAccountKey.json');
+const serviceAccount = require('./ServiceAccountKey.json');
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
   storageBucket: 'file-storage-3d883.appspot.com'
@@ -21,7 +21,7 @@ async function setCorsConfiguration() {
   try {
     await bucket.setCorsConfiguration([
       {
-        origin: ['http://localhost:5000', 'http://localhost:5500', 'https://file-storage-3d883.web.app'],
+        origin: ['http://localhost:3000', 'http://localhost:5000', 'http://localhost:5500', 'https://file-storage-3d883.web.app'],
         method: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
         responseHeader: ['Content-Type', 'Authorization', 'Content-Length', 'User-Agent', 'x-goog-*', 'x-goog-resumable'],
         maxAgeSeconds: 3600

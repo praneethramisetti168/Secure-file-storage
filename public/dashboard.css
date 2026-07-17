@@ -42,6 +42,7 @@ main {
 }
 
 .bg-gray-800 {
+    -webkit-backdrop-filter: blur(12px); /* Safari support */
     backdrop-filter: blur(12px);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 }
@@ -135,6 +136,7 @@ button:hover .fas {
     width: 100%;
     height: 100%;
     background: rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(2px); /* Safari support */
     backdrop-filter: blur(2px);
     border-radius: inherit;
 }
@@ -153,6 +155,7 @@ button:hover .fas {
 /* Glass morphism effects */
 .glass {
     background: rgba(31, 41, 55, 0.7);
+    -webkit-backdrop-filter: blur(12px); /* Safari support */
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -218,6 +221,7 @@ a#downloadLink {
     border-radius: 20px;
     padding: 2rem;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    -webkit-backdrop-filter: blur(10px); /* Safari support */
     backdrop-filter: blur(10px);
     max-width: 500px !important;
     margin: 2rem auto;
@@ -353,6 +357,8 @@ button.flex-1:last-child:hover {
 /* Navigation bar adjustments */
 nav.fixed {
     background: rgba(15, 23, 42, 0.95);
+    -webkit-backdrop-filter: blur(10px); /* Safari support */
+
     backdrop-filter: blur(10px);
 }
 
@@ -415,6 +421,8 @@ nav.fixed {
     align-items: center;
     gap: 0.5rem;
     background: rgba(17, 24, 39, 0.8);
+    -webkit-backdrop-filter: blur(8px); /* Safari support */
+
     backdrop-filter: blur(8px);
     padding: 0.5rem 1rem;
     border-radius: 9999px;
@@ -468,6 +476,8 @@ nav.fixed {
     right: 0;
     width: 280px;
     background: rgba(17, 24, 39, 0.95);
+    -webkit-backdrop-filter: blur(12px); /* Safari support */
+
     backdrop-filter: blur(12px);
     border: 1px solid rgba(75, 85, 99, 0.2);
     border-radius: 0.75rem;
@@ -558,11 +568,13 @@ nav.fixed {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+
 }
 
 .text-3xl.font-bold.text-blue-400:before {
     content: "🔐";
     font-size: 2rem;
+
   }
 
 /* Modern Dashboard Styling */
@@ -579,6 +591,8 @@ nav.fixed {
 /* Header Styling */
 .header {
     background: rgba(17, 24, 39, 0.95);
+    -webkit-backdrop-filter: blur(10px); /* Safari support */
+
     backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     position: fixed;
@@ -611,6 +625,7 @@ nav.fixed {
     background: rgba(31, 41, 55, 0.7);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 1rem;
+    -webkit-backdrop-filter: blur(10px); /* Safari support */
     backdrop-filter: blur(10px);
     padding: 2rem;
     margin-bottom: 2rem;
@@ -700,13 +715,24 @@ nav.fixed {
 }
 
 .share-link {
-    background: rgba(17, 24, 39, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(90deg, #10b981 0%, #3b82f6 100%);
+    border: none;
     border-radius: 0.5rem;
-    padding: 0.75rem 1rem;
+    padding: 0.7rem 1rem;
+    color: #fff;
+    font-size: 1rem;
     font-family: monospace;
-    font-size: 0.875rem;
-    color: var(--text-gray);
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    margin: 0.5rem 0;
+    display: block;
+    text-align: left;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.08);
+    cursor: pointer;
+    transition: background 0.2s;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre-line;
 }
 
 /* Progress Bar */
@@ -798,4 +824,74 @@ nav.fixed {
 @keyframes shimmer {
     0% { transform: translateX(-100%); }
     100% { transform: translateX(100%); }
+}
+
+.dashboard-container {
+    max-width: 900px;
+    margin: 6.5rem auto 2.5rem auto; /* Add top margin for header (6.5rem = 104px) */
+    padding: 2rem;
+    background: rgba(31, 41, 55, 0.55);
+    border-radius: 2rem;
+    box-shadow: 0 8px 40px 0 rgba(16, 23, 42, 0.25);
+    -webkit-backdrop-filter: blur(18px); /* Safari support */
+
+    backdrop-filter: blur(18px);
+    border: 1.5px solid rgba(255,255,255,0.08);
+}
+
+@media (max-width: 900px) {
+    .dashboard-container {
+        margin-top: 5.5rem;
+        padding: 1rem;
+    }
+}
+@media (max-width: 600px) {
+    .dashboard-container {
+        margin-top: 4.5rem;
+        padding: 0.5rem;
+        border-radius: 1rem;
+    }
+}
+.dashboard-title {
+    margin-left: 9.5rem; /* You can adjust this value: try 3rem, 4rem, 6rem, etc. */
+}
+
+.footer-glass {
+    width: 100%;
+    background: rgba(17, 24, 39, 0.85);
+    -webkit-backdrop-filter: blur(10px); /* Safari support */
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 24px rgba(30, 58, 138, 0.10);
+    border-top: 1.5px solid rgba(255,255,255,0.08);
+    border-radius: 0 0 0 0;
+    color: #cbd5e1;
+    text-align: center;
+    font-size: 1rem;
+    padding: 1.5rem 0 1.2rem 0;
+    margin-top: 3rem;
+}
+
+@media (max-width: 600px) {
+  .footer-glass {
+    font-size: 0.95rem;
+    padding: 1.1rem 0 1rem 0;
+    border-radius: 0 0 1rem 1rem;
+  }
+}
+
+.share-link-container {
+    display: none;
+    background: rgba(30, 41, 59, 0.85);
+    border-radius: 10px;
+    padding: 1.25rem 1rem;
+    margin-top: 1.5rem;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 2px 12px rgba(99, 102, 241, 0.08);
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.share-link-container.visible {
+    display: block;
+    animation: fadeIn 0.3s ease;
 }

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shared File - Secure File Vault</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .share-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        .file-icon {
+            font-size: 4rem;
+            color: #4F46E5;
+            margin-bottom: 1rem;
+        }
+        .file-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        .file-size {
+            color: #6b7280;
+            margin-bottom: 1rem;
+        }
+        .download-btn {
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .download-btn:hover {
+            transform: translateY(-2px);
+        }
+        .error {
+            color: #dc2626;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="share-container" id="shareContainer">
+        <div class="file-icon">
+            <i class="fas fa-file"></i>
+        </div>
+        <div class="file-name" id="fileName">Loading...</div>
+        <div class="file-size" id="fileSize"></div>
+        <button class="download-btn" id="downloadBtn">
+            <i class="fas fa-download mr-2"></i> Download File
+        </button>
+    </div>
+
+    <!-- EmailJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script src="config.js"></script>
+    <script>
+        const apiUrl = window.apiUrl ? window.apiUrl : (path) => path;
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDWH0j9WpXgJ5_TvNEI80nqulLakq0Y490",
+            authDomain: "file-storage-3d883.firebaseapp.com",
+            projectId: "file-storage-3d883",
+            storageBucket: "file-storage-3d883.firebasestorage.app",
+            messagingSenderId: "336346895906",
+            appId: "1:336346895906:web:08a80f7c00040f34269c7b",
+            measurementId: "G-MBHKBEGE1V"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+
+        // Initialize EmailJS
+        emailjs.init("lSPMK_wrJGQare9-Y");
+
+        // Get the path from URL — declared early so it is available in the auth observer below
+        const urlParams = new URLSearchParams(window.location.search);
+        const path = urlParams.get('path');
+
+        if (!path) {
+            document.getElementById('shareContainer').innerHTML = '<div class="error">Invalid share link</div>';
+        }
+
+        let isAuthorized = false;
+        let verificationCode = null;
+
+        // Check auth state
+        firebase.auth().onAuthStateChanged(async (user) => {
+            if (!path) return;
+
+            if (user) {
+                showVerificationUI(user.email);
+            } else {
+                // Not logged in
+                document.getElementById('shareContainer').innerHTML = `
+                    <div class="error">
+                        <i class="fas fa-lock"></i>
+                        <p>Authentication Required</p>
+                        <p>Please log in to access this shared file.</p>
+                        <button onclick="window.location.href='auth.html'" class="download-btn">Login</button>
+                    </div>
+                `;
+            }
+        });
+
+        function showVerificationUI(email) {
+            document.getElementById('shareContainer').innerHTML = `
+                <div class="file-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <h2>Email Verification Required</h2>
+                <p>To access this shared file, please verify your email address.</p>
+                <p>Email: ${email}</p>
+                <button onclick="sendVerificationCode('${email}')" class="download-btn" id="sendCodeBtn">
+                    Send Verification Code
+                </button>
+                <div id="codeInput" style="display: none; margin-top: 1rem;">
+                    <input type="text" id="verificationInput" placeholder="Enter 6-digit code" maxlength="6" style="width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 5px; border: 1px solid #ccc;">
+                    <button onclick="verifyCode()" class="download-btn">Verify Code</button>
+                </div>
+                <div id="fileInfo" style="display: none;">
+                    <div class="file-name" id="fileName">Loading...</div>
+                    <div class="file-size" id="fileSize"></div>
+                    <button class="download-btn" id="downloadBtn" onclick="downloadFile()">
+                        <i class="fas fa-download"></i> Download File
+                    </button>
+                </div>
+            `;
+        }
+
+        async function sendVerificationCode(email) {
+            const btn = document.getElementById('sendCodeBtn');
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+
+            try {
+                const response = await fetch(apiUrl('/api/request-access'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, path })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
+
+                document.getElementById('codeInput').style.display = 'block';
+                btn.textContent = 'Request Sent';
+                btn.disabled = true; // Disable resend
+                alert(data.message);
+            } catch (error) {
+                console.error('Error requesting access:', error);
+                alert('Failed to request access. Please try again.');
+                btn.disabled = false;
+                btn.textContent = 'Send Verification Code';
+            }
+        }
+
+        async function verifyCode() {
+            const enteredCode = document.getElementById('verificationInput').value;
+            if (!enteredCode) return alert('Please enter the code');
+
+            try {
+                const response = await fetch(apiUrl('/api/verify-code'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: enteredCode, path })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
+
+                if (data.valid) {
+                    isAuthorized = true;
+                    document.getElementById('codeInput').style.display = 'none';
+                    document.getElementById('sendCodeBtn').style.display = 'none';
+                    document.getElementById('fileInfo').style.display = 'block';
+                    loadFileInfo();
+                } else {
+                    alert('Invalid code');
+                }
+            } catch (error) {
+                console.error('Error verifying code:', error);
+                alert('Failed to verify code. Please try again.');
+            }
+        }
+
+        function loadFileInfo() {
+            if (!isAuthorized) return;
+
+            // Fetch file info
+            fetch(apiUrl(`/api/proxy/files/info?path=${encodeURIComponent(path)}`))
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        document.getElementById('shareContainer').innerHTML = `<div class="error">${data.error}</div>`;
+                        return;
+                    }
+                    document.getElementById('fileName').textContent = data.name;
+                    document.getElementById('fileSize').textContent = `${(data.size / 1024 / 1024).toFixed(2)} MB`;
+                    document.getElementById('downloadBtn').dataset.path = path;
+                })
+                .catch(error => {
+                    document.getElementById('shareContainer').innerHTML = '<div class="error">Failed to load file information</div>';
+                });
+        }
+
+        function downloadFile() {
+            if (!isAuthorized) {
+                alert('You must verify your email to download files.');
+                return;
+            }
+            const path = document.getElementById('downloadBtn').dataset.path;
+            if (path) {
+                window.location.href = apiUrl(`/api/proxy/download?path=${encodeURIComponent(path)}`);
+            }
+        }
+    </script>
+</body>
+</html>

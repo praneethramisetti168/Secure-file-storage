@@ -20,12 +20,9 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
-    ],
-    "rewrites": [
-      {
-        "source": "**",
-        "destination": "/index.html"
-      }
     ]
+  },
+  "api": {
+    "base": "https://secure-file-storage-backend-336346895906.asia-south1.run.app"
   }
 }

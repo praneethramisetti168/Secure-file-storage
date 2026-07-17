@@ -26,14 +26,14 @@
   <!-- Header -->
   <header class="header">
     <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-      <h1 class="text-2xl font-bold text-blue-400 flex items-center">
+      <h1 class="dashboard-title text-2xl font-bold text-blue-400 flex items-center">
         <i class="fas fa-shield-alt mr-2"></i>
         Secure File Vault
       </h1>
       <div class="user-profile">
         <div id="userProfileDropdown" class="relative">
-          <button onclick="toggleDropdown()" class="flex items-center space-x-2">
-            <img id="userProfilePic" class="h-8 w-8 rounded-full object-cover" alt="Profile">
+          <button onclick="toggleDropdown()" class="flex items-center space-x-2 group">
+            <img id="userProfilePic" class="h-8 w-8 rounded-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-200" alt="Profile">
             <span id="userEmail" class="text-sm font-medium"></span>
             <i class="fas fa-chevron-down text-xs"></i>
           </button>
@@ -62,9 +62,9 @@
     <section class="upload-section animate-fade-in">
       <h2 class="text-2xl font-bold text-blue-400 mb-6">Upload File</h2>
       <div class="file-input-container mb-6" id="dropZone">
-        <input type="file" id="fileInput" class="hidden" />
-        <div class="drag-drop-text text-center mb-4">
-          <i class="fas fa-cloud-upload-alt text-4xl text-blue-400 mb-2"></i>
+        <input type="file" id="fileInput" class="hidden" aria-label="Select file to upload" />
+        <div class="drag-drop-text text-center mb-4 group">
+          <i class="fas fa-cloud-upload-alt text-4xl text-blue-400 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></i>
           <p class="text-gray-400">Drag and drop files here or</p>
           <button onclick="document.getElementById('fileInput').click()"
             class="btn btn-primary mt-2">
@@ -72,7 +72,7 @@
             Choose File
           </button>
         </div>
-        <p id="fileNameDisplay" class="text-gray-400 text-sm">No file selected</p>
+        <p id="fileNameDisplay" class="text-gray-400 text-sm">No file chosen</p>
       </div>
 
       <div class="space-y-4">
@@ -99,14 +99,6 @@
       </div>
     </section>
 
-    <!-- Files List -->
-    <section class="mt-8 animate-fade-in">
-      <h2 class="text-2xl font-bold text-blue-400 mb-6">Your Files</h2>
-      <div id="filesContainer" class="space-y-4">
-        <!-- Files will be listed here -->
-      </div>
-    </section>
-
     <!-- Download Link Section -->
     <div id="downloadSection" class="hidden mt-8 animate-fade-in">
       <a id="downloadLink" class="btn btn-primary w-full">
@@ -114,11 +106,45 @@
         <span>Download File</span>
       </a>
     </div>
+
+    <!-- Share Link Container -->
+    <div class="share-link-container" id="shareLinkContainer">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm text-gray-400">Share Link:</span>
+        <div class="flex gap-2">
+          <!-- Copy Button (already present, just for reference) -->
+          <button onclick="copyShareLink()" class="text-blue-400 hover:text-blue-600" title="Copy Link">
+            <i class="fas fa-copy"></i>
+          </button>
+          <!-- Gmail Share -->
+          <button onclick="shareViaGmail()" class="text-red-400 hover:text-red-600" title="Share via Gmail">
+            <i class="fas fa-envelope"></i>
+          </button>
+          <!-- WhatsApp Share -->
+          <button onclick="shareViaWhatsApp()" class="text-green-400 hover:text-green-600" title="Share via WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+          </button>
+        </div>
+      </div>
+      <a class="share-link" id="shareLink" href="#" target="_blank" rel="noopener" title="Share file download link"></a>
+      <p class="text-xs text-gray-400 mt-2">
+        <i class="fas fa-info-circle mr-1"></i>
+        Share this link to allow others to download the file
+      </p>
+    </div>
+
+    <!-- Files List -->
+    <section class="mt-8 animate-fade-in">
+      <h2 class="text-2xl font-bold text-blue-400 mb-6">Your Files</h2>
+      <div id="filesContainer" class="space-y-4">
+        <!-- Files will be listed here -->
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
-  <footer class="container mx-auto px-4 py-6 text-center text-gray-500 text-sm">
-    <p>© 2024 Secure File Vault — All rights reserved.</p>
+  <footer class="footer-glass">
+    <p>© 2025 Secure File Vault — All rights reserved.</p>
   </footer>
 
   <script>
@@ -127,7 +153,7 @@
       apiKey: "AIzaSyDWH0j9WpXgJ5_TvNEI80nqulLakq0Y490",
       authDomain: "file-storage-3d883.firebaseapp.com",
       projectId: "file-storage-3d883",
-      storageBucket: "file-storage-3d883.appspot.com",
+      storageBucket: "file-storage-3d883.firebasestorage.app",
       messagingSenderId: "336346895906",
       appId: "1:336346895906:web:08a80f7c00040f34269c7b",
       measurementId: "G-MBHKBEGE1V"
@@ -154,8 +180,28 @@
 
     // File input handling
     document.getElementById('fileInput').addEventListener('change', (e) => {
-      const fileName = e.target.files[0]?.name || 'No file selected';
+      const fileName = e.target.files[0]?.name || 'No file chosen';
       document.getElementById('fileNameDisplay').textContent = fileName;
+    });
+
+    // Drag and drop handling
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('bg-blue-500/20', 'border-blue-500');
+    });
+    dropZone.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('bg-blue-500/20', 'border-blue-500');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('bg-blue-500/20', 'border-blue-500');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        document.getElementById('fileInput').files = files;
+        document.getElementById('fileNameDisplay').textContent = files[0].name;
+      }
     });
 
     // Auth state handling with profile picture
@@ -199,6 +245,7 @@
     }
   </script>
 
+  <script src="config.js"></script>
   <script src="script.js"></script>
 </body>
 
